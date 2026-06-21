@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>FunPay OTC</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        body {
+            background: #0a0a0f;
+            color: #fff;
+            min-height: 100vh;
+            padding-bottom: 80px;
+        }
+        /* ШАПКА */
+        .header {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            padding: 20px 16px 10px;
+            border-bottom: 1px solid #2a2a4a;
+        }
+        .header h1 {
+            font-size: 22px;
+            font-weight: 700;
+            color: #ffd700;
+            letter-spacing: 0.5px;
+        }
+        .header p {
+            font-size: 13px;
+            color: #8899bb;
+            margin-top: 4px;
+        }
+        .header .badge {
+            background: #ffd70022;
+            border: 1px solid #ffd70044;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            color: #ffd700;
+            display: inline-block;
+            margin-top: 6px;
+        }
+
+        /* КОНТЕНТ */
+        .container {
+            padding: 16px;
+        }
+
+        /* ====== КОШЕЛЬКИ ====== */
+        .wallet-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 8px;
+            margin: 12px 0;
+        }
+        .wallet-item {
+            background: #14141f;
+            padding: 12px 8px;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid #222244;
+        }
+        .wallet-item .currency {
+            font-size: 14px;
+            font-weight: 600;
+            color: #aabbdd;
+        }
+        .wallet-item .balance {
+            font-size: 16px;
+            font-weight: 700;
+            color: #fff;
+            margin-top: 4px;
+        }
+        .wallet-item .balance.zero {
+            color: #445566;
+        }
+
+        /* ====== СТАТИСТИКА ====== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+            margin: 16px 0;
+        }
+        .stat-card {
+            background: #14141f;
+            padding: 12px;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid #222244;
+        }
+        .stat-card .number {
+            font-size: 20px;
+            font-weight: 700;
+            color: #ffd700;
+        }
+        .stat-card .label {
+            font-size: 11px;
+            color: #667799;
+            margin-top: 4px;
+        }
+
+        /* ====== ЛИДЕРБОРД ====== */
+        .leaderboard {
+            background: #14141f;
+            border-radius: 16px;
+            padding: 16px;
+            border: 1px solid #2a2a4a;
+            margin: 16px 0;
+        }
+        .leaderboard .title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #ffd700;
+        }
+        .leaderboard .sub {
+            font-size: 13px;
+            color: #8899bb;
+            margin: 6px 0;
+        }
+        .leaderboard .count {
+            font-size: 28px;
+            font-weight: 700;
+            color: #fff;
+            background: #0a0a12;
+            padding: 8px 16px;
+            border-radius: 10px;
+            display: inline-block;
+            margin: 8px 0;
+        }
+        .timer {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin: 12px 0;
+            font-size: 22px;
+            font-weight: 700;
+            color: #ffd700;
+        }
+        .timer span {
+            background: #0a0a12;
+            padding: 8px 14px;
+            border-radius: 10px;
+            border: 1px solid #2a2a4a;
+        }
+        .prize-pool {
+            font-size: 28px;
+            font-weight: 700;
+            color: #00ff88;
+            text-align: center;
+            margin: 12px 0;
+        }
+        .prize-list {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin: 10px 0;
+        }
+        .prize-item {
+            background: #0a0a12;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid #222244;
+        }
+        .prize-item .place {
+            font-size: 20px;
+            font-weight: 700;
+        }
+        .prize-item .amount {
+            font-size: 16px;
+            color: #ffd700;
+        }
+        .bonus-box {
+            background: linear-gradient(135deg, #1a2a1a, #0a1a0a);
+            border: 1px solid #00ff8844;
+            padding: 14px;
+            border-radius: 12px;
+            margin: 12px 0;
+            text-align: center;
+        }
+        .bonus-box .bonus-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #00ff88;
+        }
+        .bonus-box .bonus-desc {
+            font-size: 13px;
+            color: #88ddaa;
+            margin-top: 4px;
+        }
+
+        /* ====== ПРОФИЛЬ ====== */
+        .profile-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            background: #14141f;
+            padding: 16px;
+            border-radius: 16px;
+            border: 1px solid #2a2a4a;
+            margin: 16px 0;
+        }
+        .profile-header .avatar {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: #2a2a4a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+        }
+        .profile-header .name {
+            font-size: 18px;
+            font-weight: 700;
+        }
+        .profile-header .username {
+            font-size: 14px;
+            color: #8899bb;
+        }
+
+        /* ====== КУРСЫ ====== */
+        .rates {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin: 12px 0;
+        }
+        .rate-item {
+            background: #14141f;
+            padding: 10px 14px;
+            border-radius: 8px;
+            border: 1px solid #222244;
+            display: flex;
+            justify-content: space-between;
+        }
+        .rate-item .pair {
+            color: #8899bb;
+        }
+        .rate-item .price {
+            font-weight: 600;
+            color: #00ff88;
+        }
+
+        /* ====== НАВИГАЦИЯ ====== */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #0f0f1a;
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 0 12px;
+            border-top: 1px solid #1a1a2e;
+            backdrop-filter: blur(10px);
+        }
+        .nav-item {
+            text-align: center;
+            color: #556688;
+            font-size: 11px;
+            cursor: pointer;
+            padding: 4px 12px;
+            transition: 0.2s;
+            border: none;
+            background: transparent;
+        }
+        .nav-item.active {
+            color: #ffd700;
+        }
+        .nav-item .icon {
+            font-size: 22px;
+            display: block;
+        }
+
+        /* ====== АДАПТИВ ====== */
+        @media (max-width: 400px) {
+            .wallet-grid { grid-template-columns: 1fr 1fr; }
+            .stats-grid { grid-template-columns: 1fr 1fr; }
+            .prize-list { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== ШАПКА ===== -->
+    <div class="header">
+        <h1>💎 FunPay OTC</h1>
+        <p>211 617 пользователей в месяц</p>
+        <div class="badge">⚡ Official bot from funpay.com</div>
+        <div style="margin-top: 8px; font-size: 13px; color: #667799;">
+            Automated trades · Support: @FunPay_Safety
+        </div>
+    </div>
+
+    <!-- ===== КОНТЕНТ ===== -->
+    <div class="container" id="app">
+
+        <!-- ПРИВЕТСТВИЕ -->
+        <div style="background: #14141f; border-radius: 16px; padding: 16px; border: 1px solid #2a2a4a; margin: 12px 0;">
+            <div style="font-size: 15px; color: #aabbdd;">
+                Добро пожаловать!<br>
+                <strong style="color:#fff;">Funpay</strong> — надёжный сервис для безопасных сделок!<br>
+                Автоматизировано, быстро и без лишних хлопот!
+            </div>
+            <div style="margin-top: 10px; font-size: 13px; color: #667799;">
+                Комиссия: 1% · Поддержка 24/7: @FunPay_Safety
+            </div>
+        </div>
+
+        <!-- ===== МОИ КОШЕЛЬКИ ===== -->
+        <div style="font-size: 18px; font-weight: 700; margin: 20px 0 8px;">💰 Мои кошельки</div>
+        <div class="wallet-grid" id="wallets">
+            <div class="wallet-item"><div class="currency">RUB</div><div class="balance zero">0.00</div></div>
+            <div class="wallet-item"><div class="currency">KGS</div><div class="balance zero">0.00</div></div>
+            <div class="wallet-item"><div class="currency">EUR</div><div class="balance zero">0.00</div></div>
+            <div class="wallet-item"><div class="currency">GBP</div><div class="balance zero">0.00</div></div>
+            <div class="wallet-item"><div class="currency">CNY</div><div class="balance zero">0.00</div></div>
+            <div class="wallet-item"><div class="currency">JPY</div><div class="balance zero">0.00</div></div>
+            <div class="wallet-item"><div class="currency">TRY</div><div class="balance zero">0.00</div></div>
+            <div class="wallet-item"><div class="currency">UAH</div><div class="balance zero">0.00</div></div>
+            <div class="wallet-item"><div class="currency">KZT</div><div class="balance zero">0.00</div></div>
+            <div class="wallet-item"><div class="currency">BTC</div><div class="balance zero">0.00</div></div>
+            <div class="wallet-item"><div class="currency">ETH</div><div class="balance zero">0.00</div></div>
+            <div class="wallet-item"><div class="currency">TON</div><div class="balance zero">0.00</div></div>
+        </div>
+        <div style="display: flex; gap: 10px; margin: 8px 0;">
+            <button style="flex:1; background: #ffd70022; border:1px solid #ffd70044; padding:10px; border-radius:10px; color:#ffd700; font-weight:600;">💵 Пополнить</button>
+            <button style="flex:1; background: #ff444422; border:1px solid #ff444444; padding:10px; border-radius:10px; color:#ff6666; font-weight:600;">💸 Вывести</button>
+        </div>
+
+        <!-- ===== СТАТИСТИКА ===== -->
+        <div style="font-size: 18px; font-weight: 700; margin: 20px 0 8px;">📊 Статистика сделок</div>
+        <div class="stats-grid">
+            <div class="stat-card"><div class="number">0</div><div class="label">Успешных</div></div>
+            <div class="stat-card"><div class="number">0</div><div class="label">Активных</div></div>
+            <div class="stat-card"><div class="number">0</div><div class="label">Завершённых</div></div>
+            <div class="stat-card"><div class="number">0</div><div class="label">Отменённых</div></div>
+            <div class="stat-card"><div class="number">0</div><div class="label">Всего</div></div>
+            <div class="stat-card"><div class="number">0.00$</div><div class="label">Оборот</div></div>
+        </div>
+
+        <!-- ===== ЛИДЕРБОРД ===== -->
+        <div class="leaderboard">
+            <div class="title">🏆 Топ участников</div>
+            <div class="sub">Лидерборд скоро откроется</div>
+            <div class="sub">Топ-20 участников по объёму сделок разделяет призовой фонд</div>
+            <div class="count">553 789 человек</div>
+            <div style="text-align:center; color:#667799; font-size:13px;">⏳ ДО СТАРТА</div>
+            <div class="timer">
+                <span>12</span><span>03</span><span>48</span><span>43</span>
+            </div>
+            <div style="display:flex; justify-content:center; gap:6px; font-size:12px; color:#667799;">
+                <span>ДЕНЬ</span><span>ЧАСОВ</span><span>МИНУТ</span><span>СЕКУНД</span>
+            </div>
+            <div class="prize-pool">💰 $50 000</div>
+            <div class="prize-list">
+                <div class="prize-item"><div class="place">🥇 1</div><div class="amount">$10K</div></div>
+                <div class="prize-item"><div class="place">🥈 2</div><div class="amount">$5K</div></div>
+                <div class="prize-item"><div class="place">🥉 3</div><div class="amount">$3K</div></div>
+                <div class="prize-item"><div class="place">🏅 4-10</div><div class="amount">$12K</div></div>
+            </div>
+            <div class="bonus-box">
+                <div class="bonus-title">🎁 $5 000 БОНУС НОВИЧКАМ</div>
+                <div class="bonus-desc">Сделай первую сделку — гарантированно получи долю $5 000</div>
+                <div style="font-size:12px; color:#88ddaa; margin-top:4px;">Одна сделка = гарантированная награда</div>
+                <div style="font-size:12px; color:#667799; margin-top:4px;">Любой может выиграть, не только топ</div>
+            </div>
+        </div>
+
+        <!-- ===== ПРОФИЛЬ ===== -->
+        <div class="profile-header">
+            <div class="avatar">👤</div>
+            <div>
+                <div class="name">Jameson</div>
+                <div class="username">@JamesonXII</div>
+            </div>
+        </div>
+
+        <!-- ===== КУРСЫ ВАЛЮТ ===== -->
+        <div style="font-size: 18px; font-weight: 700; margin: 20px 0 8px;">📈 Курсы валют</div>
+        <div class="rates">
+            <div class="rate-item"><span class="pair">TON/USD</span><span class="price">$1.67</span></div>
+            <div class="rate-item"><span class="pair">BTC/USD</span><span class="price">$64141</span></div>
+            <div class="rate-item"><span class="pair">USDT/RUB</span><span class="price">₽73.04</span></div>
+            <div class="rate-item"><span class="pair">ETH/USD</span><span class="price">$1732</span></div>
+        </div>
+
+        <!-- ===== ИСТОРИЯ ===== -->
+        <div style="background: #14141f; border-radius: 12px; padding: 14px; border: 1px solid #2a2a4a; margin: 12px 0; text-align:center; color:#667799;">
+            📜 История транзакций<br>
+            <span style="font-size:14px;">Транзакций пока нет</span>
+        </div>
+
+        <!-- ===== ЯЗЫКИ ===== -->
+        <div style="background: #14141f; border-radius: 12px; padding: 14px; border: 1px solid #2a2a4a; margin: 12px 0;">
+            <div style="font-weight:600; margin-bottom:8px;">🌐 Язык</div>
+            <div style="display:flex; gap:12px; flex-wrap:wrap; font-size:13px; color:#aabbdd;">
+                <span style="background:#0a0a12; padding:4px 12px; border-radius:6px;">Русский</span>
+                <span>English</span>
+                <span>Українська</span>
+                <span>中文</span>
+                <span>العربية</span>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ===== НИЖНЯЯ НАВИГАЦИЯ ===== -->
+    <div class="bottom-nav">
+        <button class="nav-item active" onclick="switchTab(this)"><span class="icon">📋</span>Сделки</button>
+        <button class="nav-item" onclick="switchTab(this)"><span class="icon">🏦</span>Кошельки</button>
+        <button class="nav-item" onclick="switchTab(this)"><span class="icon">🏆</span>Лидеры</button>
+        <button class="nav-item" onclick="switchTab(this)"><span class="icon">👤</span>Профиль</button>
+    </div>
+
+    <script>
+        function switchTab(el) {
+            document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+            el.classList.add('active');
+            // Тут позже добавим переключение разделов
+        }
+
+        // ===== ИНИЦИАЛИЗАЦИЯ WEBAPP =====
+        if (window.Telegram && window.Telegram.WebApp) {
+            Telegram.WebApp.ready();
+            Telegram.WebApp.expand();
+        }
+    </script>
+
+</body>
+</html>
